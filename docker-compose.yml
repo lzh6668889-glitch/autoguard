@@ -1,0 +1,22 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: autoguard-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-autoguard}
+      POSTGRES_USER: ${POSTGRES_USER:-autoguard_admin}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-autoguard_dev_password_change_me}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - autoguard_pgdata:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-autoguard_admin} -d ${POSTGRES_DB:-autoguard}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  autoguard_pgdata:

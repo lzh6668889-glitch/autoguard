@@ -1,0 +1,42 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+dist/
+build/
+*.egg-info/
+
+# Environment & Secrets
+.env
+.env.local
+*.pem
+*.key
+
+# Local Data & Artifacts (never commit raw GB-scale NHTSA zips or DB volumes)
+data/raw/
+data/processed/
+data/cache/
+*.zip
+*.parquet
+*.db
+*.sqlite3
+
+# dbt
+warehouse/target/
+warehouse/dbt_packages/
+warehouse/logs/
+
+# Airflow
+airflow/logs/
+airflow/*.db
+airflow/*.pid
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
