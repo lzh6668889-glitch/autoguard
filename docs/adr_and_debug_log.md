@@ -36,3 +36,16 @@
 - **Root Cause**:
 - **Fix & Verification**:
 - **Interview Takeaway**:
+
+### 2026-12-25：Phase 0 Day 1 — Windows WSL2、Docker Desktop 与 Git 换行符环境配置
+- **Date**: 2026-12-25
+- **Symptom**:
+  1. 首次运行 `wsl --install -d Ubuntu` 并重启电脑后，没有自动弹出 Ubuntu 安装窗口；创建 Linux 用户时输入纯数字不合规。
+  2. 首次执行 `git add .` 时，终端对多个文件刷屏提示 `LF will be replaced by CRLF`。
+- **Root Cause**:
+  1. 首次安装命令只装完了 WSL 引擎（3.0.5）并启用了 `VirtualMachinePlatform` 虚拟机组件，未下载 Ubuntu 镜像就要求重启；此外 Linux 用户名规范要求必须以小写英文字母开头。
+  2. Windows 版 Git 默认开启 `core.autocrlf=true`，会在检出时把标准的 `LF` 换行符转为 Windows 的 `CRLF`，容易导致后续 Docker 容器内的 Linux 脚本运行报错。
+- **Fix & Verification**:
+  1. 重启后通过 `wsl --status` 确认默认版本已为 `2`，重新执行 `wsl --install -d Ubuntu` 完成 Ubuntu 初始化；安装 Docker Desktop 时选择 **Per-user + WSL 2** 后端，验证 `docker --version`（`29.10.2`）与 `docker compose version`（`v5.8.1`）均正常输出。
+  2. 执行 `git config --global core.autocrlf input` 统一保持 `LF` 换行符，并成功将初始仓库推送至 GitHub `main` 分支。
+- **Interview Takeaway**: 在 Windows 上做容器化数据工程开发时，尽早统一 WSL2 后端与 Git `LF` 换行符配置，可以避免“本机正常、Linux 容器里报错”的隐蔽环境问题。
